@@ -80,7 +80,7 @@ curl -fsS -H 'Content-Type: application/json' -d "{\"topicId\":\"$topic\",\"ques
 
 ## Evaluation
 
-Run `python -m unittest -v` for isolated checks with stubbed inference. Run `python eval.py` after sample setup with both real models running. The latter creates a new index and prints scores, selected pages, images and answers for [13 cases](tests/golden.json).
+Run `python -m unittest -v` for isolated checks with stubbed inference. Run `python eval.py` after sample setup with both real models running. The benchmark uses FastAPI’s test client, so a separate Uvicorn process is optional. It uploads Sound.pdf through `/upload`, checks `/images/{topicId}` and downloads all six diagrams. It compares each response with the local file and checks its format. It then calls `/chat` for [13 cases](tests/golden.json), checks the returned sources and image choices, and prints the scores and answers. A failed check returns a nonzero exit code.
 
 | Words per passage | Passages | Target page ranked first | Target page in top four |
 | --- | ---: | ---: | ---: |
