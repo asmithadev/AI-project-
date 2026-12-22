@@ -13,7 +13,7 @@ import models
 ROOT = Path("data/topics")
 IMAGES = Path("data/images")
 CATALOG = json.loads(Path("images.json").read_text())
-MIN_SCORE = 0.48
+MIN_SCORE = 0.63
 IMAGE_SCORE = 0.52
 
 

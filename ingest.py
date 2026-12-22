@@ -18,7 +18,17 @@ def extract(raw):
             pages = []
             total = 0
             for page in pdf:
-                text = page.get_text(sort=True)
+                blocks = [b for b in page.get_text("blocks") if b[6] == 0]
+                mid = page.rect.width / 2
+                # Keep lines within a column together on textbook spreads.
+                left = [b for b in blocks if b[2] <= mid + 3]
+                right = [b for b in blocks if b[0] >= mid - 3]
+                columns = min(len(left), len(right)) >= 3
+                blocks.sort(key=lambda b: (columns and b[0] >= mid - 3, b[1], b[0]))
+                text = "\n".join(b[4] for b in blocks)
+                text = re.sub(r"(?m)^Reprint [0-9-]+$", "", text)
+                text = re.sub(r"(?m)^C hapter$", "Chapter", text)
+                text = re.sub(r"SOUND(?:\s+OUND){2,}", "SOUND", text)
                 total += len(text)
                 if total > 500000:
                     raise HTTPException(413, "Please upload a shorter chapter.")
