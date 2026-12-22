@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soundboard · Chapter tutor</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><strong><span class="logo">ııIıı</span> Soundboard</strong><span class="local">● &nbsp; Local AI tutor</span></header>
+<main>
+<aside>
+<small>STUDY MATERIAL</small>
+<h2 id="name">Add a chapter</h2>
+<p id="info">Choose a text-based PDF to start a study session.</p>
+<label id="drop">↑ &nbsp; <span id="choose">Choose PDF</span><input type="file" accept=".pdf" id="file"></label>
+<p class="fine">Up to 10 MB · 100 pages</p>
+<details id="preview" hidden><summary>Extracted text</summary><p></p></details>
+<div id="tips"><small>STUDY TIP</small><p>Ask one question at a time. Open the sources beneath an answer to check it against the chapter.</p></div>
+</aside>
+<section>
+<div id="log" aria-live="polite">
+<div id="welcome">
+<svg viewBox="0 0 320 88" width="280" aria-hidden="true" id="wave"></svg>
+<h1>What are you<br>curious about?</h1>
+<p id="intro">Upload a chapter to explore it with answers,<br> diagrams and page references.</p>
+<div id="examples" hidden></div>
+</div></div>
+<div id="status" role="status"></div>
+<form><textarea rows="1" maxlength="800" required disabled aria-label="Question" placeholder="Ask about your chapter…" id="question"></textarea><button disabled aria-label="Send question">↑</button></form>
+<footer>Answers use your PDF. Check the sources for important details.</footer>
+</section></main>
+<script src="/static/tutor.js"></script>
+</html>
