@@ -2,6 +2,12 @@
 
 Upload an English chapter PDF, ask a question and inspect the passages behind the answer. The tutor runs locally with FastAPI, NumPy and Ollama. The included catalog covers six sound diagrams. Other chapters can use text retrieval without adding artwork.
 
+## Demo
+
+[Watch the captioned demo (2 min 19 sec, MP4)](https://raw.githubusercontent.com/asmithadev/AI-project-/main/demo/Soundboard-demo.mp4) · [View the file on GitHub](demo/Soundboard-demo.mp4)
+
+Follow a student as they upload the Sound chapter, ask about a ringing bell and vocal cords, and check the diagrams and source passages. The demo also shows how the tutor handles questions outside the chapter.
+
 ## Run locally
 
 Tested on macOS with Python 3.12, curl, Chrome and Ollama. Install [Ollama](https://ollama.com/) and start the app or run `ollama serve` in a separate terminal. Allow several GB for model downloads. No API key is needed.
