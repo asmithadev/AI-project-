@@ -15,17 +15,28 @@ IDS = {
 }
 
 
+def complete(key, path):
+    """Check both ends so partial downloads cannot pass on magic bytes alone."""
+    data = path.read_bytes()
+    if key == "chapter":
+        return data.startswith(b"%PDF-") and b"%%EOF" in data[-1024:]
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return data.endswith(b"IEND\xaeB\x60\x82")
+    return data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9")
+
+
 def fetch(key, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
+        if not complete(key, path):
+            raise ValueError(f"Move the incomplete file {path} aside, then rerun setup.")
         return
     url = f"https://drive.usercontent.google.com/download?id={IDS[key]}&export=download&confirm=t"
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         target = Path(tmp) / "download"
         subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "120",
                         url, "-o", str(target)], check=True)
-        signatures = (b"%PDF-",) if key == "chapter" else (b"\x89PNG", b"\xff\xd8")
-        if not target.read_bytes().startswith(signatures):
+        if not complete(key, target):
             raise ValueError(f"Unexpected file for {key}. Check the shared folder.")
         target.replace(path)
         print("Saved", path)
