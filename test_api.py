@@ -77,3 +77,30 @@ class ApiTests(unittest.TestCase):
             with self.assertRaises(Exception) as error:
                 models.request("embed", model=models.EMBED)
             self.assertEqual(error.exception.status_code, 503)
+
+    def test_competing_diagrams_and_evidence_gate(self):
+        (db.IMAGES / "VocalCordsDiagram.png").write_bytes(b"test")
+        catalog = db.CATALOG[:2]
+        hits = [{"text": "Both a bell and the vocal cords vibrate."}]
+        chosen = db.select_image("How does a bell vibrate?", "Like vocal cords.",
+                                 hits, catalog, [0.63, 0.7])
+        self.assertEqual(chosen["id"], "bell")
+        self.assertIsNone(db.select_image("What is a bell?", "A bell.",
+                                          [{"text": "Unrelated evidence"}], catalog, [1., 0.]))
+        self.assertIsNone(db.select_image("What is a bell?", "A bell.",
+                                          hits, catalog, [0.1, 0.]))
+
+    def test_model_refusal_has_no_diagram_or_sources(self):
+        self.answer.return_value = models.REFUSAL
+        topic = self.upload(pdf()).json()["topicId"]
+        result = self.chat(topic, "Who invented the bell?").json()
+        self.assertIsNone(result["image"])
+        self.assertEqual(result["sources"], [])
+
+    def test_text_only_index(self):
+        (db.IMAGES / "SchoolBellVibration.png").unlink()
+        topic = self.upload(pdf()).json()["topicId"]
+        self.assertEqual(self.client.get("/images/" + topic).json(), [])
+        result = self.chat(topic, "What vibrates?").json()
+        self.assertIsNone(result["image"])
+        self.assertEqual(result["answer"], "The bell vibrates.")
