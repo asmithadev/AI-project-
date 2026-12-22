@@ -37,6 +37,8 @@ file.onchange = async () => {
   try {
     const data = await post('/upload',{body});
     topic = data.topicId;
+    question.value = '';
+    $('#preview').open = false;
     $('#name').textContent = pdf.name;
     $('#info').textContent = data.pages+' pages · '+data.chunks+' passages · '+data.images+' diagrams available';
     $('#choose').textContent = 'Change PDF';
@@ -61,6 +63,7 @@ function render(data) {
     link.rel = 'noopener';
     const img = add(link,'img','');
     img.alt = data.image.description;
+    img.onerror = () => figure.remove();
     img.src = link.href;
     add(figure,'figcaption',data.image.title);
   }
@@ -74,6 +77,7 @@ function render(data) {
 async function ask() {
   const text = question.value.trim();
   if (!text || !topic || busy) return;
+  const firstQuestion = welcome.isConnected;
   welcome.remove();
   const bubble = add(log,'div',text);
   bubble.className = 'ask';
@@ -88,6 +92,7 @@ async function ask() {
     bubble.scrollIntoView({block:'start'});
   } catch(e) {
     bubble.remove();
+    if (firstQuestion) log.replaceChildren(welcome);
     question.value = text;
     state(false,e.message);
   }
